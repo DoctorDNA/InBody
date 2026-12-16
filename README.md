@@ -24,14 +24,14 @@ running timeline for each patient.
    - The first run takes a few minutes to set up and needs internet. After that it works offline.
    - It also puts an **InBody Report** shortcut on your desktop. Use that from then on.
      If you delete the shortcut, it won't come back unless you move the program folder.
-3. **Step 1:** choose the patient's previous InBody report (`.html`). This can be a report from this
-   program or one the InBody skill made in chat. Press **Cancel** to start a new report from PDFs only.
-4. **Step 2:** choose the new InBody PDF(s). Hold **Ctrl** to select several; they're put in date order
-   automatically.
-
-**Typical use:** start a patient's first report from their first 2–3 PDFs (Cancel in Step 1, select all
-the PDFs in Step 2). At each visit after that, choose the last report in Step 1 and the new PDF in Step 2.
-The new report includes every scan so far.
+3. A small window asks what you'd like to do:
+   - **New report from InBody PDFs:** choose all of the patient's PDFs at once (hold **Ctrl**, or press
+     **Ctrl+A**). Any number works. They're put in date order and one report is made from all of them.
+   - **Add to a previous report:** choose the patient's last report (`.html`), then the new PDF(s).
+     This can be a report from this program or one the InBody skill made in chat.
+4. A window shows "Reading scan 2 of 6…" while it works (about 10 seconds per PDF). If a PDF can't be
+   read, it's left out and named in the final pop-up instead of stopping everything. If a value fails a
+   check, a form opens to correct it, or press **Skip this scan**.
 5. The report opens in your browser and is saved in the `reports` folder next to the `.bat`.
    If Windows won't allow writing there, it goes to `InBody Reports` in your user folder instead,
    and the pop-up shows exactly where.
@@ -39,8 +39,7 @@ The new report includes every scan so far.
 The Python setup lives in `%LOCALAPPDATA%\InBody\venv`, not in the program folder, so the program can
 sit on any drive, including protected or synced folders. To reset it, delete that folder.
 
-You can also select both files at once in Step 1 (hold Ctrl), or drag the HTML and the PDF onto
-`InBody Report.bat` together to skip the pickers. There are no other questions. The only exception is
+You can also drag PDFs (and optionally the last report) onto the desktop icon to skip the window. There are no other questions. The only exception is
 when the PDF's patient ID differs from the old report's, in which case it asks before combining them.
 Reading a scan takes about 10 seconds. If a value fails a check, a form opens showing what the reader
 found, so you can correct it against the printed sheet.

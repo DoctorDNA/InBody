@@ -72,32 +72,61 @@ def cmd_analyze(args):
         print(f"History:  {h} → {len(timeline['scans'])} scan(s)", file=sys.stderr)
 
     warnings = []
+    added = 0
+    keep_going = getattr(args, "keep_going", False)
+    progress = getattr(args, "progress", None)
+    sheets = [f for f in args.scans if Path(f).suffix.lower() not in (".html", ".htm", ".json")]
     for f in args.scans:
-        new = _load_input(f, args)
+        name = Path(f).name
+        is_sheet = f in sheets
+        if progress and is_sheet:
+            progress(sheets.index(f) + 1, len(sheets), name)
+        try:
+            new = _load_input(f, args)
+        except Exception as e:  # a bad file in a batch shouldn't lose the others
+            if not keep_going:
+                raise
+            warnings.append(f"{name}: could not be read, so it was left out ({e})")
+            print(f"  ⚠ {warnings[-1]}", file=sys.stderr)
+            continue
         for i, scan in enumerate(new["scans"]):
             problems = extract.validate_scan(scan)
             review = getattr(args, "review", None)
-            if problems and review and Path(f).suffix.lower() not in (".html", ".htm", ".json"):
-                scan = review(scan, problems, Path(f).name)
+            if problems and review and is_sheet:
+                scan = review(scan, problems, name)
                 if scan is None:
-                    sys.exit("Cancelled.")
+                    warnings.append(f"{name}: skipped")
+                    continue
                 new["scans"][i] = scan
                 problems = extract.validate_scan(scan)
+            if not scan.get("test_date"):
+                if not keep_going:
+                    raise ValueError(f"{name}: no test date found")
+                warnings.append(f"{name}: no test date found, so it was left out")
+                continue
             for w in problems:
-                warnings.append(f"{Path(f).name}: {w}")
-                print(f"  ⚠ {Path(f).name}: {w}", file=sys.stderr)
+                warnings.append(f"{name}: {w}")
+                print(f"  ⚠ {name}: {w}", file=sys.stderr)
             try:
                 status = tl.add_scan(timeline, scan, args.force)
             except tl.PatientMismatch as e:
                 confirm = getattr(args, "confirm_mismatch", None)
                 if not (confirm and confirm(str(e))):
+                    if keep_going:
+                        warnings.append(f"{name}: different patient ID, so it was left out")
+                        continue
                     sys.exit(f"{e}. Use --force if this is really the same patient.")
                 status = tl.add_scan(timeline, scan, allow_mismatch=True)
+            if status == "replaced" and is_sheet:
+                warnings.append(f"{name}: same test date ({scan['test_date']}) as another scan; this one was used")
+            added += 1
             print(f"Scan {scan.get('test_date')}: {status}", file=sys.stderr)
         for k, v in (new.get("patient") or {}).items():
             if v and not timeline["patient"].get(k):
                 timeline["patient"][k] = v
 
+    if args.scans and not added:
+        sys.exit("No new scans were added, so no report was made.\n\n" + "\n".join(warnings))
     _apply_overrides(timeline, args)
     if not timeline["scans"]:
         sys.exit("No scans to analyze.")
@@ -152,7 +181,7 @@ def _reader_args(sp):
     sp.add_argument("--model", default=extract.MODEL, help=f"Claude model for --reader claude (default {extract.MODEL})")
 
 
-def main(argv=None, confirm_mismatch=None, review=None):
+def main(argv=None, confirm_mismatch=None, review=None, progress=None, keep_going=False):
     ap = argparse.ArgumentParser(prog="inbody", description="InBody longitudinal analysis & HTML reports")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -179,6 +208,8 @@ def main(argv=None, confirm_mismatch=None, review=None):
     args = ap.parse_args(argv)
     args.confirm_mismatch = confirm_mismatch
     args.review = review
+    args.progress = progress
+    args.keep_going = keep_going
     return args.func(args)
 
 

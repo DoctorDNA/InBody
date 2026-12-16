@@ -86,7 +86,7 @@ def review(root, scan, problems, filename):
     buttons = tk.Frame(win)
     buttons.grid(row=row + 7, column=0, columnspan=6, pady=12)
     tk.Button(buttons, text="Continue", width=12, command=lambda: done(True)).pack(side="left", padx=6)
-    tk.Button(buttons, text="Cancel", width=12, command=lambda: done(False)).pack(side="left", padx=6)
+    tk.Button(buttons, text="Skip this scan", width=14, command=lambda: done(False)).pack(side="left", padx=6)
     win.protocol("WM_DELETE_WINDOW", lambda: done(False))
     root.wait_window(win)
     return result.get("scan")

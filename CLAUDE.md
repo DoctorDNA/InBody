@@ -34,6 +34,7 @@
 - `timeline.py` loads history from previous HTML reports (this tool embeds JSON; old InBody-skill reports are
   parsed from their tables) and merges scans by test date.
 - `analysis.py` applies the InBody skill's clinical rules; `report.py` renders the skill's HTML design.
-- `launcher.py` is the point-and-click flow: Step 1 previous report (Cancel to start a new one from PDFs),
-  Step 2 one or more new PDFs.
+- `launcher.py` is the point-and-click flow: a start window with two buttons ("New report from InBody PDFs"
+  / "Add to a previous report"), then file pickers, a "Reading scan 2 of 6" progress window, and a final
+  pop-up. In a batch, unreadable or skipped PDFs are left out and listed, not fatal (`cli.main(keep_going=True)`).
 - Claude-based reading (`--reader claude`) and `--ai-summary` are optional and need `requirements-claude.txt`.
