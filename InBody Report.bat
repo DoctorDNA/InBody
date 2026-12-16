@@ -10,20 +10,32 @@ set PYTHONDONTWRITEBYTECODE=1
 set "VENV=%LOCALAPPDATA%\InBody\venv"
 set "VPY=%VENV%\Scripts\python.exe"
 
-rem ---- find Python -----------------------------------------------------------
+rem ---- find Python ------------------------------------------------------------
+rem The text-recognition part needs 64-bit Python 3.11 to 3.14, so the newest Python may not work.
+rem Use a suitable one if any is installed; otherwise install Python 3.13 for this user (one time).
 set "PY="
-py -3 --version >nul 2>nul && set "PY=py -3"
-rem "python" alone may be the Microsoft Store shortcut, so check it really runs.
-if not defined PY (
-    python --version >nul 2>nul && set "PY=python"
-)
-if not defined PY (
-    echo Python is not installed.
-    echo Install it from python.org and tick "Add python.exe to PATH", then run this again.
-    start "" https://www.python.org/downloads/windows/
-    pause
-    exit /b 1
-)
+for %%V in (3.13 3.12 3.14 3.11) do call :try py -%%V
+call :try python
+for %%V in (313 312 314 311) do call :try "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe"
+for %%V in (313 312 314 311) do call :try "%ProgramFiles%\Python%%V\python.exe"
+if defined PY goto :havepy
+
+echo This program needs Python 3.13. Installing it now, one time only...
+echo If Windows asks for permission, click Yes.
+winget install -e --id Python.Python.3.13 --scope user --silent --accept-package-agreements --accept-source-agreements
+call :try "%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+if defined PY goto :havepy
+echo.
+echo Python 3.13 could not be installed automatically.
+echo On the page that opens, download "Python 3.13" (Windows installer, 64-bit),
+echo install it, then double-click this again. Newer versions such as 3.15 won't work yet.
+start "" https://www.python.org/downloads/windows/
+pause
+exit /b 1
+
+:havepy
+rem A setup made earlier with an unsuitable Python is removed and redone.
+if exist "%VPY%" call :check "%VPY%" || rmdir /s /q "%VENV%"
 
 rem ---- setup (first run, or after an update changes requirements.txt) ---------
 fc /b "requirements.txt" "%VENV%\requirements.txt" >nul 2>nul
@@ -64,3 +76,13 @@ echo.
 echo Something went wrong. The details are above.
 pause
 exit /b 1
+
+rem ---- helpers ------------------------------------------------------------------
+:check
+%* -c "import sys, struct; sys.exit(0 if (3, 11) <= sys.version_info[:2] <= (3, 14) and struct.calcsize('P') == 8 else 1)" >nul 2>nul
+exit /b %errorlevel%
+
+:try
+if defined PY exit /b 0
+call :check %* && set "PY=%*"
+exit /b 0

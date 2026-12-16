@@ -19,7 +19,9 @@ running timeline for each patient.
 
 ## Windows: double-click
 
-1. Install Python from [python.org](https://www.python.org/downloads/windows/) and tick **"Add python.exe to PATH"** (one time).
+1. Python: nothing to do. The program needs 64-bit Python 3.11–3.14 (the text-recognition part isn't
+   available for newer versions yet). If none is installed, the first run installs Python 3.13 by itself,
+   even when a newer Python is already on the computer.
 2. Unzip this folder anywhere and double-click **`InBody Report.bat`**.
    - The first run takes a few minutes to set up and needs internet. After that it works offline.
    - It also puts an **InBody Report** shortcut on your desktop. Use that from then on.

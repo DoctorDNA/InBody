@@ -17,7 +17,11 @@
 - Run `python -m pytest` before every commit; don't push with failing tests.
 - `.bat` files must keep CRLF line endings (enforced by `.gitattributes`); check the zip with `file`.
 - Batch-file pitfalls: never echo a folder path inside a `( ... )` block (paths with parentheses break
-  it); quote paths; don't rely on `python` being on PATH (the .bat tries `py -3`, then checks `python` runs).
+  it); quote paths; don't rely on `python` being on PATH.
+- Python version: onnxruntime has wheels only for 64-bit Python 3.11–3.14, and a new computer may have 3.15+.
+  The .bat's `:try`/`:check` pick a suitable install (py launcher, PATH, usual folders), else `winget` installs
+  Python 3.13 for the user; a venv built with an unsuitable Python is deleted and rebuilt. Check this range
+  whenever a dependency changes.
 - Windows pitfalls already hit: `strftime("%-d")` doesn't work (use `analysis.md()` / `mdy()`); always pass
   `encoding="utf-8"` to file reads and writes; patient IDs contain `*`, so sanitize anything used as a filename.
 - When the user sends real InBody PDFs or reports, test the full flow on them end to end, in a fresh venv
