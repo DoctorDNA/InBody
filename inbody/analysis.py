@@ -218,6 +218,8 @@ class Analysis:
         ("weight", "Lowest Weight", " lb", min),
         ("smm", "Highest Skeletal Muscle Mass", " lb", max),
         ("vfl", "Lowest Visceral Fat Level", "", min),
+        ("pbf", "Lowest Body Fat %", "%", min),
+        ("phase_angle", "Best Phase Angle", "°", max),
     ]
 
     def records(self):

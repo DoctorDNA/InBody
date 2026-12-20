@@ -96,9 +96,9 @@ def test_personal_records_and_report_section():
     from inbody.report import render
     base = {"sex": "Male", "age": 50, "patient_id": "T"}
     scans = [
-        {**base, "test_date": "2025-01-10", "weight": 200.0, "smm": 80.0, "vfl": 9},
-        {**base, "test_date": "2025-04-10", "weight": 190.5, "smm": 84.2, "vfl": 7},
-        {**base, "test_date": "2025-07-10", "weight": 193.0, "smm": 83.0, "vfl": 7},
+        {**base, "test_date": "2025-01-10", "weight": 200.0, "smm": 80.0, "vfl": 9, "pbf": 24.0, "phase_angle": 5.6},
+        {**base, "test_date": "2025-04-10", "weight": 190.5, "smm": 84.2, "vfl": 7, "pbf": 21.3, "phase_angle": 6.1},
+        {**base, "test_date": "2025-07-10", "weight": 193.0, "smm": 83.0, "vfl": 7, "pbf": 22.0, "phase_angle": 5.9},
     ]
     a = Analysis({"patient": {"sex": "Male"}, "scans": scans})
     rec = {r["label"]: r for r in a.records()}
@@ -107,6 +107,8 @@ def test_personal_records_and_report_section():
     assert rec["Highest Skeletal Muscle Mass"]["value"] == "84.2 lb"
     vfl = rec["Lowest Visceral Fat Level"]
     assert vfl["value"] == "7" and vfl["date"] == "Jul 10, 2025" and "reached on 2 scans" in vfl["sub"]
+    assert rec["Lowest Body Fat %"]["value"] == "21.3%" and rec["Lowest Body Fat %"]["date"] == "Apr 10, 2025"
+    assert rec["Best Phase Angle"]["value"] == "6.1°" and "now 5.9°" in rec["Best Phase Angle"]["sub"]
     html = render({"patient": {"sex": "Male"}, "scans": scans})
     assert "Recommendations" not in html and "Personal Records" in html
     assert html.index("Key Findings") < html.index("Personal Records") < html.index(">Summary<")
