@@ -59,10 +59,9 @@ td.dm{color:var(--muted)}
 .find.act{border-left-color:#EF4444}
 .ft{font-weight:600;font-size:14px;margin-bottom:4px}
 .fb{font-size:13px;color:#CBD5E1}
-.recs{display:grid;gap:24px}
-.rec-group h3{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
-.rec-group p{font-size:13px;color:#CBD5E1;line-height:1.75;margin-bottom:8px}
-.rec-group p:last-child{margin-bottom:0}
+.rec3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){.rec3{grid-template-columns:1fr}}
+.sc .rd{font-size:13px;color:var(--accent);font-weight:600}
 .summ{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;line-height:1.8;font-size:14px}
 .summ p{margin-bottom:14px}
 .summ p:last-child{margin-bottom:0}
@@ -236,9 +235,10 @@ def render(timeline, summary_override=None, generated=None):
     finds = "".join(
         f'<div class="find {cls}"><div class="ft">{icon} {escape(title)}</div><div class="fb">{escape(body)}</div></div>'
         for cls, icon, title, body in a.findings())
-    recs = "".join(
-        f'<div class="rec-group"><h3>{escape(h)}</h3>{"".join(f"<p>{escape(x)}</p>" for x in paras)}</div>'
-        for h, paras in a.recommendations().items())
+    records = "".join(
+        f'<div class="sc"><div class="lbl">{escape(c["label"])}</div><div class="val">{escape(c["value"])}</div>'
+        f'<div class="rd">{escape(c["date"])}</div><div class="sub">{escape(c["sub"])}</div></div>'
+        for c in a.records())
     summary = summary_override or a.summary()
     summ = "".join(f"<p>{escape(x)}</p>" for x in summary)
 
@@ -281,8 +281,8 @@ def render(timeline, summary_override=None, generated=None):
   <div class="sec">Key Findings &amp; Opportunities</div>
   <div class="finds">{finds}</div>
 
-  <div class="sec">Recommendations</div>
-  <div class="recs">{recs}</div>
+  <div class="sec">Personal Records (all scans)</div>
+  <div class="cards rec3">{records}</div>
 
   <div class="sec">Summary</div>
   <div class="summ">{summ}</div>

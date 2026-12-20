@@ -89,3 +89,24 @@ def test_leg_wording_matches_reason():
     assert "trail the arms" in " ".join(a.recommendations()["Exercise"])
     _, a = findings(scan("2026-01-01", segmental_lean={"left_leg": {"pct": 97}}))
     assert a.legs_lagging() == "below"
+
+
+def test_personal_records_and_report_section():
+    from inbody.analysis import Analysis
+    from inbody.report import render
+    base = {"sex": "Male", "age": 50, "patient_id": "T"}
+    scans = [
+        {**base, "test_date": "2025-01-10", "weight": 200.0, "smm": 80.0, "vfl": 9},
+        {**base, "test_date": "2025-04-10", "weight": 190.5, "smm": 84.2, "vfl": 7},
+        {**base, "test_date": "2025-07-10", "weight": 193.0, "smm": 83.0, "vfl": 7},
+    ]
+    a = Analysis({"patient": {"sex": "Male"}, "scans": scans})
+    rec = {r["label"]: r for r in a.records()}
+    assert rec["Lowest Weight"]["value"] == "190.5 lb" and rec["Lowest Weight"]["date"] == "Apr 10, 2025"
+    assert "now 193.0 lb (+2.5 lb" in rec["Lowest Weight"]["sub"]
+    assert rec["Highest Skeletal Muscle Mass"]["value"] == "84.2 lb"
+    vfl = rec["Lowest Visceral Fat Level"]
+    assert vfl["value"] == "7" and vfl["date"] == "Jul 10, 2025" and "reached on 2 scans" in vfl["sub"]
+    html = render({"patient": {"sex": "Male"}, "scans": scans})
+    assert "Recommendations" not in html and "Personal Records" in html
+    assert html.index("Key Findings") < html.index("Personal Records") < html.index(">Summary<")

@@ -214,6 +214,38 @@ class Analysis:
 
     # ------------------------------------------------------------ cards
 
+    RECORDS = [
+        ("weight", "Lowest Weight", " lb", min),
+        ("smm", "Highest Skeletal Muscle Mass", " lb", max),
+        ("vfl", "Lowest Visceral Fat Level", "", min),
+    ]
+
+    def records(self):
+        """Best value over all scans, with its date. Ties go to the most recent scan."""
+        out = []
+        for key, label, unit, pick in self.RECORDS:
+            have = [s for s in self.scans if s.get(key) is not None]
+            if not have:
+                continue
+            best_val = pick(s[key] for s in have)
+            hits = [s for s in have if s[key] == best_val]
+            when = date.fromisoformat(hits[-1]["test_date"])
+            dg = digits_for(key)
+            cur = self.v(key)
+            if self.n == 1:
+                sub = "first scan"
+            elif hits[-1] is self.latest:
+                sub = "set on the latest scan"
+            elif cur is not None:
+                sub = f"now {fmt(cur, dg)}{unit} ({signed(cur - best_val, dg)}{unit} from this record)"
+            else:
+                sub = ""
+            if len(hits) > 1:
+                sub += f"; reached on {len(hits)} scans"
+            out.append({"label": label, "value": f"{fmt(best_val, dg)}{unit}", "date": mdy(when),
+                        "sub": sub.lstrip("; ")})
+        return out
+
     def cards(self):
         spec = [
             ("inbody_score", "InBody Score", ""),
